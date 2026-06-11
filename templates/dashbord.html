@@ -1,0 +1,50 @@
+<h1>Dashboard</h1>
+
+<form action="/add" method="post">
+
+<input name="name">
+
+<input name="age">
+
+<input name="student_class">
+
+<button>
+
+Add
+
+</button>
+
+</form>
+
+<form>
+
+<input
+name="search"
+placeholder="search"
+>
+
+<button>
+
+Search
+
+</button>
+
+</form>
+
+{% for s in students %}
+
+<div>
+
+{{s.name}}
+
+{{s.age}}
+
+{{s.student_class}}
+
+<a href="/delete/{{s.id}}">
+Delete
+</a>
+
+</div>
+
+{% endfor %}
