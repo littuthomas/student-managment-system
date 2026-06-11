@@ -3,8 +3,8 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 
-from database import Base
-from database import engine
+from database import *
+from models import *
 from auth import *
 
 app=FastAPI()
