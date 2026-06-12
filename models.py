@@ -1,18 +1,45 @@
-from sqlalchemy import Column,Integer,String
+from sqlalchemy import Column
+from sqlalchemy import Integer
+from sqlalchemy import String
+
 from database import Base
 
 
-class Student(Base):
+class User(Base):
 
-    __tablename__="students"
+    __tablename__ = "users"
 
-    id=Column(
+    id = Column(
         Integer,
         primary_key=True
     )
 
-    name=Column(String)
+    email = Column(
+        String
+    )
 
-    age=Column(Integer)
+    password = Column(
+        String
+    )
 
-    student_class=Column(String)
+
+class Student(Base):
+
+    __tablename__ = "students"
+
+    id = Column(
+        Integer,
+        primary_key=True
+    )
+
+    name = Column(
+        String
+    )
+
+    age = Column(
+        Integer
+    )
+
+    student_class = Column(
+        String
+    )
