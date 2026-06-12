@@ -1,79 +1,81 @@
-from fastapi import *
-from fastapi.templating import Jinja2Templates
-from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI
+from fastapi import Request
+from fastapi import Form
+
 from fastapi.responses import RedirectResponse
 
-from database import *
-from models import *
-from auth import *
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
 
-app=FastAPI()
+from database import SessionLocal
+from database import engine
+
+from models import Base
+from models import User
+from models import Student
+
+from auth import hash_password
+from auth import verify
+from auth import create_token
+
+
+app = FastAPI()
+
 
 Base.metadata.create_all(
-bind=engine
+    bind=engine
 )
 
-templates=Jinja2Templates(
-directory="templates"
+
+templates = Jinja2Templates(
+    directory="templates"
 )
+
 
 app.mount(
-"/static",
-StaticFiles(
-directory="static"
-),
-name="static"
+    "/static",
+    StaticFiles(
+        directory="static"
+    ),
+    name="static"
 )
 
 
 @app.get("/")
 def home(
-request:Request
+    request: Request
 ):
 
     return templates.TemplateResponse(
         "home.html",
         {
-            "request":request
-        }
-    )
-
-
-@app.get("/login")
-def login_page(
-request:Request
-):
-
-    return templates.TemplateResponse(
-        "login.html",
-        {
-            "request":request
+            "request": request
         }
     )
 
 
 @app.get("/register")
-def register(
-request:Request
+def register_page(
+    request: Request
 ):
 
     return templates.TemplateResponse(
         "register.html",
         {
-            "request":request
+            "request": request
         }
     )
 
 
 @app.post("/register")
 def register_user(
-email:str=Form(...),
-password:str=Form(...)
+    email: str = Form(...),
+    password: str = Form(...)
 ):
 
-    db=SessionLocal()
+    db = SessionLocal()
 
-    user=User(
+    user = User(
         email=email,
         password=hash_password(
             password
@@ -86,114 +88,145 @@ password:str=Form(...)
 
     return RedirectResponse(
         "/login",
-        303
+        status_code=303
+    )
+
+
+@app.get("/login")
+def login_page(
+    request: Request
+):
+
+    return templates.TemplateResponse(
+        "login.html",
+        {
+            "request": request
+        }
     )
 
 
 @app.post("/login")
 def login(
-email:str=Form(...),
-password:str=Form(...)
+    email: str = Form(...),
+    password: str = Form(...)
 ):
 
-    db=SessionLocal()
+    db = SessionLocal()
 
-    user=db.query(User).filter(
-        User.email==email
+    user = db.query(
+        User
+    ).filter(
+        User.email == email
     ).first()
 
-    if user and verify(
+    if not user:
+
+        return {
+            "message": "User not found"
+        }
+
+    if not verify(
         password,
         user.password
     ):
 
-        token=create_token(
-            {
-                "email":email
-            }
-        )
+        return {
+            "message": "Wrong password"
+        }
 
-        response=RedirectResponse(
-            "/dashboard",
-            303
-        )
+    token = create_token(
+        {
+            "email": email
+        }
+    )
 
-        response.set_cookie(
-            "token",
-            token
-        )
+    response = RedirectResponse(
+        "/dashboard",
+        status_code=303
+    )
 
-        return response
+    response.set_cookie(
+        key="token",
+        value=token
+    )
 
-    return {
-        "message":"invalid"
-    }
+    return response
 
 
 @app.get("/dashboard")
 def dashboard(
-request:Request,
-search:str=""
+    request: Request,
+    search: str = ""
 ):
 
-    db=SessionLocal()
+    db = SessionLocal()
 
-    students=db.query(
+    students = db.query(
         Student
     )
 
     if search:
 
-        students=students.filter(
+        students = students.filter(
             Student.name.contains(search)
         )
 
     return templates.TemplateResponse(
         "dashboard.html",
         {
-            "request":request,
-            "students":students.all()
+            "request": request,
+            "students": students.all()
         }
     )
 
 
 @app.post("/add")
-def add(
-name:str=Form(...),
-age:int=Form(...),
-student_class:str=Form(...)
+def add_student(
+    name: str = Form(...),
+    age: int = Form(...),
+    student_class: str = Form(...)
 ):
 
-    db=SessionLocal()
+    db = SessionLocal()
 
-    db.add(
-        Student(
-            name=name,
-            age=age,
-            student_class=student_class
+    student = Student(
+        name=name,
+        age=age,
+        student_class=student_class
+    )
+
+    db.add(student)
+
+    db.commit()
+
+    return RedirectResponse(
+        "/dashboard",
+        status_code=303
+    )
+
+
+@app.get("/delete/{student_id}")
+def delete_student(
+    student_id: int
+):
+
+    db = SessionLocal()
+
+    student = db.query(
+        Student
+    ).filter(
+        Student.id == student_id
+    ).first()
+
+    if student:
+
+        db.delete(
+            student
         )
-    )
 
-    db.commit()
-
-    return RedirectResponse(
-        "/dashboard",
-        303
-    )
-
-
-@app.get("/delete/{id}")
-def delete(id:int):
-
-    db=SessionLocal()
-
-    s=db.query(Student).get(id)
-
-    db.delete(s)
-
-    db.commit()
+        db.commit()
 
     return RedirectResponse(
         "/dashboard",
-        303
+        status_code=303
     )
