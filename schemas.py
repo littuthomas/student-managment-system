@@ -1,12 +1,22 @@
 from pydantic import BaseModel
+from pydantic import EmailStr
 
 
 class Register(BaseModel):
-    email:str
-    password:str
+
+    username: str
+
+    email: EmailStr
+
+    password: str
 
 
 class StudentCreate(BaseModel):
-    name:str
-    age:int
-    student_class:str
+
+    name: str
+
+    age: int
+
+    course: str
+
+    student_class: str

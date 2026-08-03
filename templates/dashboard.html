@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Student Management</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- HEADER -->
+        <header class="dash-header">
+            <div class="brand">
+                <div class="brand-icon">SM</div>
+                <h1>Student Dashboard</h1>
+            </div>
+            <div class="user-info">
+                <div class="username-badge">
+                    <span class="avatar">{{ username[0]|upper }}</span>
+                    <span>{{ username }}</span>
+                </div>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <div class="dash-content">
+            <!-- LEFT: Add Student Form -->
+            <div class="add-student-card">
+                <h2>Add Student</h2>
+                <p class="card-sub">Fill in the details to add a new student record</p>
+
+                <form class="add-form" action="/student/add" method="POST">
+                    <div class="form-row">
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Student Name"
+                            required
+                        >
+                    </div>
+                    <div class="form-row">
+                        <input
+                            type="number"
+                            name="age"
+                            placeholder="Age"
+                            min="1"
+                            max="150"
+                            required
+                        >
+                    </div>
+                    <div class="form-row">
+                        <input
+                            type="text"
+                            name="course"
+                            placeholder="Course (e.g. Computer Science)"
+                            required
+                        >
+                    </div>
+                    <div class="form-row">
+                        <input
+                            type="text"
+                            name="student_class"
+                            placeholder="Class (e.g. Grade 10)"
+                            required
+                        >
+                    </div>
+                    <button type="submit" class="submit-btn">Add Student</button>
+                </form>
+            </div>
+
+            <!-- RIGHT: Students Table -->
+            <div class="students-section">
+                <h2>
+                    My Students
+                    <span class="count-badge">{{ students|length }} record{% if students|length != 1 %}s{% endif %}</span>
+                </h2>
+
+                {% if students %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Course</th>
+                                <th>Class</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in students %}
+                            <tr>
+                                <td class="id-cell">{{ s.id }}</td>
+                                <td class="name-cell">{{ s.name }}</td>
+                                <td>{{ s.age }}</td>
+                                <td>{{ s.course }}</td>
+                                <td>{{ s.student_class }}</td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <a href="/student/edit/{{ s.id }}" class="edit-btn">Edit</a>
+                                        <a href="/student/delete/{{ s.id }}" class="delete-btn" onclick="return confirm('Delete this student?')">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <h3>No students yet</h3>
+                    <p>Use the form on the left to add your first student record.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
